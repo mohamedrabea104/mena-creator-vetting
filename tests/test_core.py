@@ -16,3 +16,11 @@ def test_underpaid_negotiate_or_weak():
 
 def test_parse_k_suffix():
     assert parse_brief("followers 36k")["followers"] == 36000
+
+def test_sample_demo_without_brief():
+    out = evaluate("sample")
+    assert "worked sample verdict" in out and "STRONG FIT" in out and "ASI:One login" in out
+
+def test_arabic_brief_keywords():
+    b = parse_brief("منصة تداول كريبتو للجمهور العربي في مصر")
+    assert b["mena"] and b["crypto"]

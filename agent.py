@@ -18,8 +18,10 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
         timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
     text = _text(msg)
     reply = (evaluate(text) if text else
-             "Hire me to vet a MENA crypto creator deal. Send: project, budget, "
-             "deliverables (e.g. 8 X posts), region, timeline.")
+             "Hire me to vet a MENA crypto creator deal (Arabic/English briefs "
+             "both work). Send 'sample' for a full worked verdict, or paste a "
+             "brief like: \"Crypto exchange targeting MENA Arabic audience, "
+             "budget $800, 8 X posts, 36000 followers\".")
     await ctx.send(sender, ChatMessage(
         timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
         content=[TextContent(type="text", text=reply)]))

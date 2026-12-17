@@ -34,13 +34,29 @@ def parse_brief(text):
         "budget": _num(t, "budget"),
         "followers": _num(t, "followers", "audience"),
         "deliverables": deliverables,
-        "mena": bool(re.search(r"mena|arab|egypt|gulf|saudi|uae|arabic", t)),
-        "crypto": bool(re.search(r"crypto|exchange|web3|token|defi|trading", t)),
+        "mena": bool(re.search(r"mena|arab|egypt|gulf|saudi|uae|arabic|عرب|مصر|الخليج|السعودية|الإمارات|الامارات", t)),
+        "crypto": bool(re.search(r"crypto|exchange|web3|token|defi|trading|كريبتو|عملات رقمية|منصة تداول|تداول", t)),
         "red_flags": [f for f in RED_FLAGS if f in t],
         "timeline_days": _num(t, "timeline", "days"),
     }
 
+SAMPLE_BRIEF = ("Crypto exchange targeting MENA Arabic audience, "
+                "budget $800, 8 X posts, 36000 followers")
+
 def evaluate(text):
+    # v2 (feedback-linked): testers hit the ASI:One sign-in wall with no demo,
+    # so "sample"/"demo"/"help" returns a full worked verdict immediately,
+    # and every reply states the exact sample input to copy.
+    if re.search(r"\b(sample|demo|example|help|how|test)\b|مثال|تجربة|مساعدة",
+                 text.strip().lower()) and not parse_brief(text)["deliverables"]:
+        return ("No brief needed for a demo — here is a worked sample verdict.\n"
+                f"Sample input: \"{SAMPLE_BRIEF}\"\n\n"
+                + evaluate(SAMPLE_BRIEF)
+                + "\n\nNow paste your own brief in the same shape: project, "
+                  "budget, deliverables (e.g. '8 X posts'), audience region "
+                  "(Arabic/English contracts both supported), timeline. "
+                  "Note: chatting live in ASI:One requires an ASI:One login; "
+                  "this sample shows the full output without one.")
     b = parse_brief(text)
     fair = sum(RATE_CARD[k] * v for k, v in b["deliverables"].items())
     score, reasons = 0, []
@@ -78,5 +94,7 @@ def evaluate(text):
                   "Send the brief and timeline and we'll confirm slots.\""]
     if not b["budget"] or not b["deliverables"]:
         lines += ["", "To score precisely, send: project, budget, deliverables "
-                  "(e.g. '8 X posts, 2 Telegram posts'), audience region, timeline."]
+                  "(e.g. '8 X posts, 2 Telegram posts'), audience region, timeline.",
+                  f"Copy-paste sample: \"{SAMPLE_BRIEF}\" — or send 'sample' "
+                  "for a full worked verdict. Arabic and English briefs both work."]
     return "\n".join(lines)
